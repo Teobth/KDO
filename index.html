@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Joyeux Noël</title>
+  <style>
+    :root {
+      --bg-top: #1b4d3e;
+      --bg-bottom: #091814;
+      --card: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.22);
+      --text: #fff8eb;
+      --gold: #e6b85c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 0%, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      padding: clamp(24px, 6vw, 40px);
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .emoji {
+      font-size: clamp(2.4rem, 9vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 7vw, 2.25rem);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      font-size: clamp(1rem, 4.2vw, 1.08rem);
+      line-height: 1.6;
+      color: rgba(255, 248, 235, 0.92);
+    }
+
+    .voucher {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px dashed rgba(230, 184, 92, 0.65);
+      text-align: left;
+    }
+
+    .voucher.is-visible {
+      display: block;
+    }
+
+    .voucher-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .voucher-details {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: rgba(255, 248, 235, 0.94);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      display: block;
+    }
+
+    #reveal-btn {
+      margin-top: 22px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #15211c;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #reveal-btn:active {
+      transform: scale(0.98);
+    }
+
+    #reveal-btn.is-hiding {
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+    }
+
+    .signature {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: var(--gold);
+      opacity: 0.95;
+    }
+
+    .flake {
+      position: fixed;
+      top: -24px;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      user-select: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate3d(0, calc(100dvh + 40px), 0);
+      }
+    }
+  
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+  </style>
+</head>
+<body>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+<main class="card">
+    <div class="tag">Bon cadeau de Noël</div>
+    <div class="emoji" aria-hidden="true">🏔️🎄</div>
+    <h1>Joyeux Noël !</h1>
+    <p id="msg">Julia, un cadeau t’attend au pied du sapin.</p>
+
+    <section id="voucher" class="voucher" aria-live="polite">
+      <div class="voucher-title">Séjour chez Julien à Fouday</div>
+      <ul class="voucher-details">
+        <li><strong>Destination :</strong> Fouday, vallée de la Bruche</li>
+        <li><strong>Hôte :</strong> Julien</li>
+        <li><strong>Programme :</strong> grand air, repos et moments partagés</li>
+        <li><strong>Dates :</strong> à convenir ensemble</li>
+      </ul>
+      <div class="gallery">
+        <img src="https://hoteljulien.secretbox.fr/cache/images/product/528571c1b7b3a6b8f35be67fd7204781-210821photo-012-65537dcf60b35.jpeg" alt="Day spa" />
+        <img src="https://hoteljulien.secretbox.fr/cache/images/product/8d33c107f4174357ac191c41411db0ac-restaurant-031-6b101be5d0fe2.jpg" alt="Déjeuner" />
+      </div>
+    </section>
+
+    <button id="reveal-btn" type="button" onclick="reveal()">Découvrir le cadeau</button>
+    <div class="signature">— Téo</div>
+  </main>
+
+  <script>
+    let opened = false;
+
+    function reveal() {
+      const msg = document.getElementById("msg");
+      const voucher = document.getElementById("voucher");
+      const btn = document.getElementById("reveal-btn");
+
+      if (!opened) {
+        msg.textContent = "Valable pour une escapade tout en douceur :";
+        voucher.classList.add("is-visible");
+        opened = true;
+      }
+
+      if (btn) {
+        btn.classList.add("is-hiding");
+        setTimeout(() => btn.remove(), 260);
+      }
+
+      const isMobile = window.matchMedia("(max-width: 600px)").matches;
+      const count = isMobile ? 16 : 30;
+
+      launchFireworks();
+
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement("div");
+        flake.className = "flake";
+        flake.textContent = "❄";
+        flake.style.left = (Math.random() * 92 + 4) + "vw";
+        flake.style.fontSize = (isMobile ? 12 : 14) + Math.random() * 12 + "px";
+        flake.style.animationDuration = (2.8 + Math.random() * 2.2) + "s";
+        document.body.appendChild(flake);
+        setTimeout(() => flake.remove(), 5200);
+      }
+    }
+  
+    function launchFireworks() {
+      const canvas = document.getElementById("fireworks");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ["#e6b85c", "#fff8eb", "#ff7b72", "#79c0ff", "#7ee787"];
+      const particles = [];
+
+      function burst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 2.2 + Math.random() * 4.5;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.012,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            radius: 2 + Math.random() * 2.2
+          });
+        }
+      }
+
+      const perBurst = w <= 600 ? 28 : 42;
+      burst(w * 0.5, h * 0.28, perBurst);
+      setTimeout(() => burst(w * 0.26, h * 0.36, perBurst), 280);
+      setTimeout(() => burst(w * 0.74, h * 0.34, perBurst), 560);
+
+      let frameId;
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.075;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (particles.length > 0) {
+          frameId = requestAnimationFrame(tick);
+        } else {
+          cancelAnimationFrame(frameId);
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+  </script>
+</body>
+</html>
